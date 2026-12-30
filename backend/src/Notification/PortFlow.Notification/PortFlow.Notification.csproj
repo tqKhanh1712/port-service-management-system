@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../PortFlow.Shared/PortFlow.Shared.csproj" />
+    <ProjectReference Include="../../Contract/PortFlow.Contract.Api/PortFlow.Contract.Api.csproj" />
+    <ProjectReference Include="../../ESign/PortFlow.ESign.Api/PortFlow.ESign.Api.csproj" />
+    <ProjectReference Include="../../Identity/PortFlow.Identity.Api/PortFlow.Identity.Api.csproj" />
+    <ProjectReference Include="../../Pricing/PortFlow.Pricing.Api/PortFlow.Pricing.Api.csproj" />
+    <ProjectReference Include="../../Workflow/PortFlow.Workflow.Api/PortFlow.Workflow.Api.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+</Project>

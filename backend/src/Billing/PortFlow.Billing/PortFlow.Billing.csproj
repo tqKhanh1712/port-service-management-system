@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+    <EmbeddedResource Include="..\..\Contract\PortFlow.Contract\Infrastructure\Pdf\Fonts\*.ttf" />
+    <ProjectReference Include="..\..\Identity\PortFlow.Identity.Api\PortFlow.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\ESign\PortFlow.ESign.Api\PortFlow.ESign.Api.csproj" />
+    <ProjectReference Include="..\..\Notification\PortFlow.Notification\PortFlow.Notification.csproj" />
+    <ProjectReference Include="..\PortFlow.Billing.Api\PortFlow.Billing.Api.csproj" />
+    <ProjectReference Include="..\..\PortFlow.Shared\PortFlow.Shared.csproj" />
+    <ProjectReference Include="..\..\Workflow\PortFlow.Workflow.Api\PortFlow.Workflow.Api.csproj" />
+    <ProjectReference Include="..\..\Contract\PortFlow.Contract.Api\PortFlow.Contract.Api.csproj" />
+    <ProjectReference Include="..\..\Pricing\PortFlow.Pricing.Api\PortFlow.Pricing.Api.csproj" />
+    <ProjectReference Include="..\..\Volume\PortFlow.Volume\PortFlow.Volume.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Preserve the local legacy demo source without compiling obsolete adapter interfaces. -->
+    <Compile Remove="BillingDemoAdapters.cs" />
+  </ItemGroup>
+</Project>
