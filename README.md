@@ -1,6 +1,6 @@
-# PortFlow
+# PortFlow: Port Service Management System
 
-[![CI](https://github.com/tqKhanh1712/portflow/actions/workflows/ci.yml/badge.svg)](https://github.com/tqKhanh1712/portflow/actions/workflows/ci.yml)
+[![CI](https://github.com/tqKhanh1712/port-service-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/tqKhanh1712/port-service-management-system/actions/workflows/ci.yml)
 
 PortFlow manages the commercial side of a port services company in one system: customers, contracts and addenda, price lists, monthly service volumes, payment sheets, multi-step approvals, e-signing and a tamper-evident audit log.
 
