@@ -54,8 +54,8 @@ public sealed class SigningOtpIT(SigningOtpFixture fixture) : IntegrationTest(fi
         var contractId = Guid.NewGuid();
         var customerId = Guid.NewGuid();
         await ExecuteAsync("""
-            INSERT INTO volume.volume_period (id, contract_id, customer_id, period_from, period_to, status, lock_seq, reopen_count, created_by)
-            VALUES (@periodId, @contractId, @customerId, '2026-12-01', '2026-12-31', 'OPEN', 0, 0, @actor)
+            INSERT INTO volume.volume_period (id, contract_id, customer_id, period_from, period_to, status, lock_seq, reopen_count, locked_at, locked_by, created_by)
+            VALUES (@periodId, @contractId, @customerId, '2026-12-01', '2026-12-31', 'LOCKED', 1, 0, now(), @actor, @actor)
             """, new { periodId, contractId, customerId, actor = SeedUser.OPSLEAD.Id });
 
         // 1. Request OTP for OPSLEAD signing the volume period
