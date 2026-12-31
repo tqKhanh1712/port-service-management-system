@@ -130,4 +130,16 @@ public sealed class AuditIntegrationTests(IntegrationFixture fixture) : VolumeSc
         Assert.Equal(HttpStatusCode.Forbidden,
             (await PostAsync(SeedUser.DIRECTOR, "/api/v1/audit/verify-chain", new { from = DateTimeOffset.UtcNow, to = DateTimeOffset.UtcNow })).StatusCode);
     }
+
+    [Fact]
+    public async Task Export_by_date_hides_what_search_hides()
+    {
+        // A refused request writes an administrator-only entry.
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await PostAsync(SeedUser.OPS01, "/api/v1/audit/verify-chain", new { })).StatusCode);
+        var range = $"from={Uri.EscapeDataString(DateTimeOffset.UtcNow.AddDays(-1).ToString("O"))}&to={Uri.EscapeDataString(DateTimeOffset.UtcNow.AddDays(1).ToString("O"))}";
+
+        Assert.Contains("HTTP_REQUEST", await ClientAs(SeedUser.ADMIN).GetStringAsync($"/api/v1/audit/export?{range}"));
+        Assert.DoesNotContain("HTTP_REQUEST", await ClientAs(SeedUser.DIRECTOR).GetStringAsync($"/api/v1/audit/export?{range}"));
+    }
 }

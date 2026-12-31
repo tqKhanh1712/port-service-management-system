@@ -147,17 +147,22 @@ public sealed class AuditQueryService(AuditDbContext db, IAuditAppender appender
         return allowed.Count > 0 ? [.. allowed] : null;
     }
 
+    private static IQueryable<AuditEntry> LimitToRole(IQueryable<AuditEntry> query, ICurrentUser user)
+    {
+        if (!user.Permissions.Contains(Permission.SYSTEM_ADMIN) && !user.Roles.Contains("ADMIN"))
+            query = query.Where(x => !AdminOnlyEntityTypes.Contains(x.EntityType));
+        return GetAllowedEntityTypes(user) is { } allowedTypes
+            ? query.Where(x => allowedTypes.Contains(x.EntityType))
+            : query;
+    }
+
     public async Task<AuditPage> SearchAsync(AuditSearchQuery filter, CancellationToken ct)
     {
         var user = RequireAuditRead();
         ValidateRange(filter.From, filter.To);
         var query = Filter(db.Entries.AsNoTracking(), filter.EntityType, filter.EntityId, filter.ActorId,
             filter.Action, filter.From, filter.To, filter.CorrelationId);
-        var isAdmin = user.Permissions.Contains(Permission.SYSTEM_ADMIN) || user.Roles.Contains("ADMIN");
-        if (!isAdmin)
-            query = query.Where(x => !AdminOnlyEntityTypes.Contains(x.EntityType));
-        if (GetAllowedEntityTypes(user) is { } allowedTypes)
-            query = query.Where(x => allowedTypes.Contains(x.EntityType));
+        query = LimitToRole(query, user);
         var actorIds = await GetScopeActorIdsAsync(user, ct);
         if (actorIds is not null)
         {
@@ -298,7 +303,10 @@ public sealed class AuditQueryService(AuditDbContext db, IAuditAppender appender
         await writer.WriteLineAsync("occurred_at,actor,on_behalf_of,entity_type,entity_id,action,from_status,to_status,note,correlation_id,hash");
         var query = Filter(db.Entries.AsNoTracking(), filter.EntityType, filter.EntityId, filter.ActorId, filter.Action,
             filter.From, filter.To, filter.CorrelationId);
-        if (filter.RootId is not null) query = query.Where(x => x.RootType == filter.RootType && x.RootId == filter.RootId);
+        // One document exports what its timeline shows; a date range exports what the search page shows.
+        query = filter.RootId is not null
+            ? query.Where(x => x.RootType == filter.RootType && x.RootId == filter.RootId)
+            : LimitToRole(query, actor);
         var actorIds = await GetScopeActorIdsAsync(actor, ct);
         if (actorIds is not null)
         {
