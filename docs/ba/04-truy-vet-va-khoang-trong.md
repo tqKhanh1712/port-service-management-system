@@ -23,7 +23,7 @@ Tên test đầy đủ nằm trong `backend/tests/PortFlow.Tests` và `frontend/
 | US-A05 | AUD-09 | Kiểm gián tiếp trong test xuất tệp | Tích hợp |
 | US-A06 | AUD-06 | Chưa có test tự động | – |
 
-**Tổng kết:** 13/16 yêu cầu có test tự động, 2 yêu cầu đã làm nhưng chưa có test, 1 yêu cầu chưa làm. Luồng OTP khi khóa kỳ không nằm trong các test trên. Chưa có buổi nghiệm thu với người dùng thật.
+**Tổng kết:** 13/16 yêu cầu có test tự động, 2 yêu cầu đã làm nhưng chưa có test, 1 yêu cầu chưa làm. Bước OTP được kiểm riêng khi ký kỳ đã khóa (`SigningOtpIT`), chưa kiểm khi khóa kỳ. Chưa có buổi nghiệm thu với người dùng thật.
 
 ## 2. Phân tích khoảng trống
 
