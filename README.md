@@ -19,10 +19,13 @@ I am [@tqKhanh1712](https://github.com/tqKhanh1712). I was the main developer of
 - PostgreSQL exclusion constraint and triggers, so overlapping periods and edits to locked periods are rejected even outside the application.
 
 **Audit (F10): append-only history shared by the business modules**
-- Each entry stores the SHA-256 hash of the previous one. A verify endpoint walks the chain and reports the first entry that was altered.
+- Each entry stores the SHA-256 hash of the previous one. A verify endpoint walks the chain and reports the first entry that was altered or removed.
 - Entries are written in the same transaction as the business change, and a trigger blocks updates and deletes.
 - Field-level before/after diffs are captured by an EF Core interceptor. Events delivered twice are recorded once.
 - Search, per-document timeline and CSV export, limited to what each role and department may see. I built the UI for this module together with a teammate.
+
+**Analysis for both modules**
+- Wrote the specifications ([F06](docs/specs/F06-volume.md), [F10](docs/specs/F10-audit.md)) and the [business analysis](docs/ba/README.md): stakeholders, user stories with acceptance criteria, BPMN processes, requirement-to-test traceability and a gap analysis.
 
 Code: [`backend/src/Volume`](backend/src/Volume), [`backend/src/Audit`](backend/src/Audit), [`frontend/src/features/volume`](frontend/src/features/volume), [`frontend/src/features/audit`](frontend/src/features/audit).
 
@@ -111,6 +114,8 @@ npm run lint && npm run build && npx vitest run
 
 Architecture tests fail the build when a covered module reaches into another module's internals, or when an endpoint does not declare its authorization.
 
+Volume and Audit are tested over HTTP against a real PostgreSQL. The tests cover simultaneous requests (overlapping periods, a billing hold racing a reopen, double import commits), direct SQL edits of a locked period, and altered or deleted audit entries.
+
 ## More screenshots
 
 | Audit timeline of a volume period | Approval workflows |
@@ -125,6 +130,7 @@ Architecture tests fail the build when a covered module reaches into another mod
 backend/    .NET solution, SQL migrations, Docker Compose
 frontend/   React application
 docs/specs/ Module specifications F01 to F11 (Vietnamese)
+docs/ba/    Business analysis of Volume and Audit (Vietnamese, English summary)
 ```
 
 More detail: [backend README](backend/README.md) and [frontend README](frontend/README.md) (Vietnamese).

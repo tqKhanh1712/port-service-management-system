@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:collaboration id="collab">
+<bpmn:participant id="pool" name="Chốt sản lượng một kỳ" processRef="proc"/>
+</bpmn:collaboration><bpmn:process id="proc" isExecutable="false"><bpmn:laneSet id="ls">
+<bpmn:lane id="lane0" name="Nhân viên Khai thác"><bpmn:flowNodeRef>s</bpmn:flowNodeRef><bpmn:flowNodeRef>per</bpmn:flowNodeRef><bpmn:flowNodeRef>req</bpmn:flowNodeRef><bpmn:flowNodeRef>act</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="lane1" name="Hệ thống"><bpmn:flowNodeRef>chk</bpmn:flowNodeRef><bpmn:flowNodeRef>g1</bpmn:flowNodeRef><bpmn:flowNodeRef>bad</bpmn:flowNodeRef><bpmn:flowNodeRef>diff</bpmn:flowNodeRef><bpmn:flowNodeRef>lock</bpmn:flowNodeRef><bpmn:flowNodeRef>ok</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="lane2" name="Trưởng phòng Khai thác"><bpmn:flowNodeRef>rev</bpmn:flowNodeRef><bpmn:flowNodeRef>g2</bpmn:flowNodeRef><bpmn:flowNodeRef>conf</bpmn:flowNodeRef><bpmn:flowNodeRef>otp</bpmn:flowNodeRef></bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="s" name="Hợp đồng có hiệu lực"><bpmn:outgoing>f0</bpmn:outgoing></bpmn:startEvent>
+<bpmn:userTask id="per" name="Tạo kỳ"><bpmn:incoming>f0</bpmn:incoming><bpmn:outgoing>f1</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="req" name="Ghi yêu cầu của khách hàng"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="act" name="Ghi hoặc nhập tệp sản lượng thực tế"><bpmn:incoming>f2</bpmn:incoming><bpmn:incoming>f9</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:userTask>
+<bpmn:serviceTask id="chk" name="Kiểm tra ngày, dịch vụ, đơn vị tính"><bpmn:incoming>f3</bpmn:incoming><bpmn:outgoing>f4</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:exclusiveGateway id="g1" name="Hợp lệ?"><bpmn:incoming>f4</bpmn:incoming><bpmn:outgoing>f5</bpmn:outgoing><bpmn:outgoing>f6</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:endEvent id="bad" name="Không ghi dòng nào, trả danh sách lỗi"><bpmn:incoming>f5</bpmn:incoming></bpmn:endEvent>
+<bpmn:serviceTask id="diff" name="Tính chênh lệch, đánh dấu chờ đối soát"><bpmn:incoming>f6</bpmn:incoming><bpmn:outgoing>f7</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:serviceTask id="lock" name="Khóa kỳ, tăng lockSeq, ghi nhật ký"><bpmn:incoming>f12</bpmn:incoming><bpmn:outgoing>f13</bpmn:outgoing></bpmn:serviceTask>
+<bpmn:endEvent id="ok" name="Kỳ sẵn sàng tính tiền"><bpmn:incoming>f13</bpmn:incoming></bpmn:endEvent>
+<bpmn:userTask id="rev" name="Rà soát chênh lệch"><bpmn:incoming>f7</bpmn:incoming><bpmn:outgoing>f8</bpmn:outgoing></bpmn:userTask>
+<bpmn:exclusiveGateway id="g2" name="Cần sửa số liệu?"><bpmn:incoming>f8</bpmn:incoming><bpmn:outgoing>f9</bpmn:outgoing><bpmn:outgoing>f10</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:userTask id="conf" name="Xác nhận đối soát"><bpmn:incoming>f10</bpmn:incoming><bpmn:outgoing>f11</bpmn:outgoing></bpmn:userTask>
+<bpmn:userTask id="otp" name="Xác thực OTP và khóa kỳ"><bpmn:incoming>f11</bpmn:incoming><bpmn:outgoing>f12</bpmn:outgoing></bpmn:userTask>
+<bpmn:sequenceFlow id="f0" name="" sourceRef="s" targetRef="per"/>
+<bpmn:sequenceFlow id="f1" name="" sourceRef="per" targetRef="req"/>
+<bpmn:sequenceFlow id="f2" name="" sourceRef="req" targetRef="act"/>
+<bpmn:sequenceFlow id="f3" name="" sourceRef="act" targetRef="chk"/>
+<bpmn:sequenceFlow id="f4" name="" sourceRef="chk" targetRef="g1"/>
+<bpmn:sequenceFlow id="f5" name="Không" sourceRef="g1" targetRef="bad"/>
+<bpmn:sequenceFlow id="f6" name="Có" sourceRef="g1" targetRef="diff"/>
+<bpmn:sequenceFlow id="f7" name="" sourceRef="diff" targetRef="rev"/>
+<bpmn:sequenceFlow id="f8" name="" sourceRef="rev" targetRef="g2"/>
+<bpmn:sequenceFlow id="f9" name="Có" sourceRef="g2" targetRef="act"/>
+<bpmn:sequenceFlow id="f10" name="Không" sourceRef="g2" targetRef="conf"/>
+<bpmn:sequenceFlow id="f11" name="" sourceRef="conf" targetRef="otp"/>
+<bpmn:sequenceFlow id="f12" name="" sourceRef="otp" targetRef="lock"/>
+<bpmn:sequenceFlow id="f13" name="" sourceRef="lock" targetRef="ok"/>
+<bpmn:textAnnotation id="note0"><bpmn:text>Không khóa được khi còn dòng chờ đối soát.</bpmn:text></bpmn:textAnnotation><bpmn:association id="as0" sourceRef="otp" targetRef="note0"/>
+</bpmn:process><bpmndi:BPMNDiagram id="dia"><bpmndi:BPMNPlane id="plane" bpmnElement="collab">
+<bpmndi:BPMNShape id="pool_di" bpmnElement="pool" isHorizontal="true"><dc:Bounds x="50" y="60" width="1955" height="536"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane0_di" bpmnElement="lane0" isHorizontal="true"><dc:Bounds x="80" y="60" width="1925" height="134"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane1_di" bpmnElement="lane1" isHorizontal="true"><dc:Bounds x="80" y="194" width="1925" height="268"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane2_di" bpmnElement="lane2" isHorizontal="true"><dc:Bounds x="80" y="462" width="1925" height="134"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s_di" bpmnElement="s"><dc:Bounds x="182" y="109" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="140" y="81" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="per_di" bpmnElement="per"><dc:Bounds x="302" y="89" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="req_di" bpmnElement="req"><dc:Bounds x="468" y="89" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="act_di" bpmnElement="act"><dc:Bounds x="666" y="89" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="chk_di" bpmnElement="chk"><dc:Bounds x="666" y="223" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g1_di" bpmnElement="g1" isMarkerVisible="true"><dc:Bounds x="903" y="238" width="46" height="46"/><bpmndi:BPMNLabel><dc:Bounds x="866" y="205" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="bad_di" bpmnElement="bad"><dc:Bounds x="908" y="377" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="866" y="417" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="diff_di" bpmnElement="diff"><dc:Bounds x="1045" y="223" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lock_di" bpmnElement="lock"><dc:Bounds x="1622" y="223" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="ok_di" bpmnElement="ok"><dc:Bounds x="1848" y="243" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1806" y="283" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="rev_di" bpmnElement="rev"><dc:Bounds x="1045" y="491" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g2_di" bpmnElement="g2" isMarkerVisible="true"><dc:Bounds x="1266" y="506" width="46" height="46"/><bpmndi:BPMNLabel><dc:Bounds x="1229" y="559" width="120" height="28"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="conf_di" bpmnElement="conf"><dc:Bounds x="1408" y="491" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="otp_di" bpmnElement="otp"><dc:Bounds x="1622" y="491" width="125" height="76"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="note0_di" bpmnElement="note0"><dc:Bounds x="1394" y="365" width="175" height="62"/></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="as0_di" bpmnElement="as0"><di:waypoint x="1685" y="491"/><di:waypoint x="1404" y="427"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f0_di" bpmnElement="f0"><di:waypoint x="218" y="127"/><di:waypoint x="302" y="127"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="428" y="127"/><di:waypoint x="468" y="127"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="592" y="127"/><di:waypoint x="666" y="127"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="728" y="165"/><di:waypoint x="728" y="223"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="790" y="261"/><di:waypoint x="903" y="261"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="926" y="284"/><di:waypoint x="926" y="377"/><bpmndi:BPMNLabel><dc:Bounds x="932" y="298" width="32" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="949" y="261"/><di:waypoint x="1045" y="261"/><bpmndi:BPMNLabel><dc:Bounds x="953" y="243" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="1108" y="299"/><di:waypoint x="1108" y="491"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="1170" y="529"/><di:waypoint x="1266" y="529"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="1289" y="506"/><di:waypoint x="1289" y="127"/><di:waypoint x="790" y="127"/><bpmndi:BPMNLabel><dc:Bounds x="1295" y="480" width="30" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="1312" y="529"/><di:waypoint x="1408" y="529"/><bpmndi:BPMNLabel><dc:Bounds x="1316" y="511" width="32" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="1533" y="529"/><di:waypoint x="1622" y="529"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="1685" y="491"/><di:waypoint x="1685" y="299"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="1748" y="261"/><di:waypoint x="1848" y="261"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
