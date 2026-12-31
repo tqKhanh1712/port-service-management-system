@@ -51,6 +51,17 @@ public sealed class VolumeIntegrationTests(IntegrationFixture fixture) : VolumeS
     }
 
     [Fact]
+    public async Task Only_a_locked_period_can_be_signed()
+    {
+        var period = await OpenPeriodAsync();
+        await OkAsync(await RecordAsync(period, 8));
+        await RejectedAsync(await PostAsync(SeedUser.OPSLEAD, $"{Periods}/{period}/sign", new { }), HttpStatusCode.Conflict, "VOL_PERIOD_NOT_LOCKED");
+
+        await OkAsync(await LockAsync(period));
+        await OkAsync(await PostAsync(SeedUser.OPSLEAD, $"{Periods}/{period}/sign", new { }));
+    }
+
+    [Fact]
     public async Task Operations_staff_cannot_lock_a_period()
     {
         var period = await OpenPeriodAsync();

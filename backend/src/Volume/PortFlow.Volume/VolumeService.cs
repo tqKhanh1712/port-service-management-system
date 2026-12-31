@@ -253,8 +253,7 @@ public sealed class VolumeService(VolumeDbContext db, ITransactionRunner tx, ISe
             .Include(x => x.Records)
             .Include(x => x.Holds)
             .SingleOrDefaultAsync(token) ?? throw VolumeErrors.Exception(VolumeErrors.PeriodNotFound);
-        if (p.Records.Any(x => x.Status == VolumeRecordStatus.PENDING_RECONCILE))
-            throw VolumeErrors.Exception(VolumeErrors.PendingRecords);
+        if (p.Status != PeriodStatus.LOCKED) throw VolumeErrors.Exception(VolumeErrors.PeriodNotLocked);
         var user = users.Current();
         var now = DateTimeOffset.UtcNow;
         var ordered = p.Records.OrderBy(x => x.OccurredOn).ThenBy(x => x.ServiceCode).ToList();
