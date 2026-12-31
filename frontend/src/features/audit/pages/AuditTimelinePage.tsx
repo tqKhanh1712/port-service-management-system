@@ -402,7 +402,9 @@ export function VerifyDrawer({ open, onClose }: { open: boolean; onClose: () => 
             description={
               verify.data.valid
                 ? `Đã kiểm tra ${verify.data.checkedCount} bản ghi.`
-                : `Bản ghi lỗi đầu tiên: #${verify.data.firstBrokenId ?? "—"}. Kỳ vọng: ${verify.data.expectedHash ?? "—"}, thực tế: ${verify.data.actualHash ?? "—"}.`
+                : !verify.data.actualHash
+                  ? `Bản ghi mới nhất #${verify.data.firstBrokenId ?? "—"} không còn trong nhật ký.`
+                  : `Bản ghi lỗi đầu tiên: #${verify.data.firstBrokenId ?? "—"}. Kỳ vọng: ${verify.data.expectedHash ?? "—"}, thực tế: ${verify.data.actualHash ?? "—"}.`
             }
           />
         )}

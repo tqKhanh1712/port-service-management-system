@@ -247,7 +247,7 @@ function VolumeWorkspace() {
           <Space>
             {!canRecord && (
               <Tag color="cyan" style={{ padding: "4px 10px", fontSize: 13 }}>
-                Phòng Kinh doanh (Chế độ: Theo dõi & Chỉ đọc)
+                Chỉ đọc
               </Tag>
             )}
             {canRecord && (
@@ -263,8 +263,8 @@ function VolumeWorkspace() {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          title="Quyền hạn của Nhân viên Kinh doanh"
-          description="Bạn đang xem danh sách kỳ sản lượng của các khách hàng thuộc quản lý của phòng Kinh doanh để theo dõi tiến độ dịch vụ và doanh thu. Quyền sửa đổi, thêm bản ghi và chốt khóa kỳ thuộc trách nhiệm của phòng Khai thác."
+          title="Bạn đang ở chế độ chỉ đọc"
+          description="Bạn có thể xem danh sách kỳ sản lượng. Việc thêm, sửa bản ghi và khóa kỳ thuộc trách nhiệm của phòng Khai thác."
         />
       )}
       <Card size="small" style={{ marginBottom: 16 }}>
@@ -908,7 +908,7 @@ function VolumePeriodDetail({ periodId }: { periodId: string }) {
             </Button>
             {!canRecord && (
               <Tag color="cyan" style={{ padding: "4px 8px" }}>
-                Kinh doanh (Chỉ đọc)
+                Chỉ đọc
               </Tag>
             )}
             <Button icon={<ReloadOutlined />} onClick={() => void period.refetch()}>
@@ -976,8 +976,8 @@ function VolumePeriodDetail({ periodId }: { periodId: string }) {
           type="info"
           showIcon
           style={{ marginBottom: 16 }}
-          title="Chế độ theo dõi của Nhân viên Kinh doanh"
-          description="Bạn đang theo dõi tiến độ sản lượng của hợp đồng này. Bạn có quyền xem số liệu, xem tổng hợp và vết kiểm toán (Audit), nhưng không thể chỉnh sửa bản ghi hoặc chốt khóa kỳ."
+          title="Bạn đang ở chế độ chỉ đọc"
+          description="Bạn có thể xem số liệu và bản tổng hợp của kỳ này, nhưng không thể sửa bản ghi hoặc khóa kỳ."
         />
       )}
       <Card size="small" title="Thông tin kỳ">
