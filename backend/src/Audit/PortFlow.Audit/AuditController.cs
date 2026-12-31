@@ -267,7 +267,16 @@ public sealed class AuditQueryService(AuditDbContext db, IAuditAppender appender
                 return new(false, index + 1, entry.Id, expected, entry.Hash);
             previous = entry.Hash;
         }
-        return new(true, rows.Count, null, null, null);
+        // The links above cannot show that the newest entries are missing, so the chain head must still exist.
+        var connection = await session.OpenAsync(ct);
+        var missing = await connection.QuerySingleOrDefaultAsync<(long Id, string Hash)?>(new CommandDefinition("""
+            SELECT head.last_id, head.last_hash FROM audit.audit_chain_head head
+            WHERE head.last_id IS NOT NULL
+              AND NOT EXISTS (SELECT 1 FROM audit.audit_entry e WHERE e.id = head.last_id AND e.hash = head.last_hash)
+            """, transaction: session.Transaction, cancellationToken: ct));
+        return missing is { } head
+            ? new(false, rows.Count, head.Id, head.Hash, null)
+            : new(true, rows.Count, null, null, null);
     }
 
     public async Task ExportCsvAsync(Stream output, AuditExportQuery filter, CancellationToken ct)
